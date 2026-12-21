@@ -14,7 +14,7 @@ on:
         description: 'Instance (matches instances/<name>.tfvars)'
         default: alwaysmap
       action:
-        description: 'plan or apply'
+        description: 'plan, destroy-plan (read-only preview of a teardown), or apply'
         default: plan
 
 permissions:
@@ -49,6 +49,13 @@ jobs:
       - name: Plan
         if: ${{ github.event_name == 'pull_request' || github.event.inputs.action == 'plan' }}
         run: terraform plan -input=false -refresh=false -var-file=instances/${INSTANCE}.tfvars
+
+      # Read-only preview of `npm run infra:teardown`: lists everything a destroy would
+      # remove, from the real state, without touching anything. The teardown itself is
+      # human-run (scripts/infra/teardown.sh), never from CI.
+      - name: Destroy plan (manual dispatch only)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'destroy-plan' }}
+        run: terraform plan -destroy -input=false -refresh=false -var-file=instances/${INSTANCE}.tfvars
 
       - name: Apply (manual dispatch only)
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'apply' }}

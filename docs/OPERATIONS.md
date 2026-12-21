@@ -1114,3 +1114,24 @@ policy (email/SMS on failure) turns the endpoint into 24/7 monitoring, and an
 probes. Both are Terraform-able (`google_monitoring_uptime_check_config`,
 `google_monitoring_alert_policy`) — infra PR + human `terraform apply` per the
 playbook.
+
+## 11. Decommissioning the instance (teardown)
+
+AutoKnow was an experiment; this is how it is switched off for good, with Terraform.
+
+1. **Preview, read-only.** Actions → Terraform → Run workflow, `action: destroy-plan`.
+   It lists every resource a destroy would remove, from the real state, and changes nothing.
+2. **Optional: keep the data.** Cloud SQL is deleted as its own resource, so project
+   undelete does not bring it back. Export it first if a copy matters
+   (`gcloud sql export sql …` to a bucket outside this project).
+3. **Tear down, human-run:** `npm run infra:teardown`. It archives the state to
+   `~/autoknow-teardown/<instance>-<timestamp>/` (private: it holds generated secrets),
+   moves the backend off the in-project state bucket, plans the destroy to a file, and
+   applies it only after you type the project id back.
+4. **After:** delete the `autoknow` CNAME in Squarespace DNS (§8), archive the GitHub repo
+   so no workflow runs against a deleted project, and update the STATUS line in
+   DEPLOYMENT_GCP.md.
+
+The project goes into Google's 30-day pending-deletion state; `gcloud projects undelete
+<project_id>` within that window restores the project, but not the Cloud SQL data or the
+two Workspace groups (`autoknow@`, `autoknow-contrib@`), which Terraform deletes directly.

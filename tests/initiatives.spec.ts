@@ -37,7 +37,11 @@ test.describe('Initiatives', () => {
       await expect(nameField).toHaveValue('Gemini built-in across the fleet', { timeout: 1500 });
     }).toPass({ timeout: 20000 });
     await pickCombobox(page.locator('form'), 'Program Template (Critical Chain DAG)', 'AAOS feature rollout');
-    await page.getByLabel(/target month/i).fill('2026-12');
+    // Derived, not literal: a fixed month expires and the member stops reading "On track"
+    // (docs/knowledge/a-literal-future-date-in-a-fixture-expires.md).
+    const target = new Date();
+    target.setUTCMonth(target.getUTCMonth() + 12);
+    await page.getByLabel(/target month/i).fill(target.toISOString().slice(0, 7));
     await page.getByRole('button', { name: /create initiative/i }).click();
 
     // Lands on the initiative's own page; the snapshot is private (source untouched).

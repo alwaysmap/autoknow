@@ -1,6 +1,10 @@
 # Deploying AutoKnow to GCP (Cloud Run + Terraform + GitHub CI/CD)
 
-> **STATUS: implemented and in production** at https://autoknow.alwaysmap.com
+> **STATUS (2026-12-21): being decommissioned.** The experiment is ending; the teardown
+> is `npm run infra:teardown` (OPERATIONS §11), human-run. Until it runs, the stack below
+> is still live. Update this line to "decommissioned" once it has.
+>
+> **Previously: implemented and in production** at https://autoknow.alwaysmap.com
 > (project `autoknow-prod-1895f1`, service `autoknow`, region `us-central1`).
 > This document is the design plan the implementation followed — read it for the
 > architecture and the *why*. The as-built deltas from the plan:
